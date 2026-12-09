@@ -1,0 +1,13 @@
+[package]
+name = "tanktop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "top as an aquarium: every process is a fish"
+license = "MIT"
+publish = false
+
+[dependencies]
+
+[lints.clippy]
+all = "deny"
