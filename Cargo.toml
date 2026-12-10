@@ -8,7 +8,11 @@ license = "MIT"
 publish = false
 
 [dependencies]
+ratatui = "0.30"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+[dev-dependencies]
+insta = "1.49"
 
 [lints.clippy]
 all = "deny"

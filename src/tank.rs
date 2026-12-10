@@ -1,0 +1,230 @@
+//! The tank: who swims in it, and how everything in it moves. It never draws, and never reads the machine.
+
+use crate::chance::Chance;
+use crate::machine::{Proc, Reading};
+
+/// Cells of water each cell of fish gets, so the tank stays calm on a busy machine.
+const WATER_PER_FISH: usize = 5;
+
+/// What a fish looks like. Memory decides, so a leak grows from a fry to a whale.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Species {
+    Fry,
+    Minnow,
+    Perch,
+    Angel,
+    Tuna,
+    Whale,
+}
+
+impl Species {
+    pub fn of(proc: &Proc) -> Self {
+        match proc.bytes >> 20 {
+            0..16 => Self::Fry,
+            16..64 => Self::Minnow,
+            // Two of a size, told apart by name, so the middle of the tank isn't all alike.
+            64..256 if proc.name.len().is_multiple_of(2) => Self::Angel,
+            64..256 => Self::Perch,
+            256..1024 => Self::Tuna,
+            _ => Self::Whale,
+        }
+    }
+
+    /// Swimming right, every line as wide as the first. `~` is water that shows through.
+    pub fn art(self) -> &'static [&'static str] {
+        match self {
+            Self::Fry => &["><>"],
+            Self::Minnow => &["><((°>"],
+            Self::Perch => &["~~~_/|__~~", "|\\.' )) °.", "|/'.__)).'"],
+            Self::Angel => &[
+                "~~~~/|~~~",
+                "~~_/ |_~~",
+                ">< ||  °>",
+                "~~‾\\ |‾~~",
+                "~~~~\\|~~~",
+            ],
+            Self::Tuna => &[
+                "~~~~~~~__/|__~~~~~",
+                "|\\~_.-'      '-._~",
+                "| >   ))) ))   ° >",
+                "|/~‾'-.__  __.-'‾~",
+                "~~~~~~~~~\\|~~~~~~~",
+            ],
+            Self::Whale => &[
+                "~~~~~~~~~~~~____________~~~~~",
+                "|\\_/|~~_.--'            '-.~~",
+                " \\  '-'                    \\~",
+                "~'-.              _      °  |",
+                "~~~~'-._   _      \\\\  _____/~",
+                "~~~~~~~~'''-'------\\\\'~~~~~~~",
+            ],
+        }
+    }
+
+    pub fn size(self) -> (f32, f32) {
+        let art = self.art();
+        (art[0].chars().count() as f32, art.len() as f32)
+    }
+}
+
+/// The same fish swimming left: its line backwards, each slanted sign turned round.
+pub fn mirrored(line: &str) -> String {
+    let turned = |c| match c {
+        '<' => '>',
+        '>' => '<',
+        '(' => ')',
+        ')' => '(',
+        '/' => '\\',
+        '\\' => '/',
+        c => c,
+    };
+    line.chars().rev().map(turned).collect()
+}
+
+pub struct Fish {
+    pub proc: Proc,
+    pub species: Species,
+    /// Its top left corner, in cells of water.
+    pub x: f32,
+    pub y: f32,
+    pub right: bool,
+    /// The depth it bobs around.
+    home: f32,
+    phase: f32,
+}
+
+impl Fish {
+    /// Cells a second. The root lets 5% of a core show, and 100% not blur.
+    pub fn speed(&self) -> f32 {
+        0.6 + 12.0 * (self.proc.cpu / 100.0).clamp(0.0, 1.0).sqrt()
+    }
+
+    fn glide(&mut self, dt: f32, time: f32, width: f32, height: f32) {
+        let (long, tall) = self.species.size();
+        // A tank smaller than the fish still holds it, at its left and top.
+        let (wall, floor) = ((width - long).max(0.0), (height - tall).max(0.0));
+        let step = self.speed() * dt;
+        self.x += if self.right { step } else { -step };
+        if self.x <= 0.0 {
+            self.right = true;
+        } else if self.x >= wall {
+            self.right = false;
+        }
+        self.x = self.x.clamp(0.0, wall);
+        self.y = (self.home + (time * 0.7 + self.phase).sin() * 0.7).clamp(0.0, floor);
+    }
+}
+
+pub struct Tank {
+    /// The water's size in cells, without the surface, the floor and the line.
+    pub width: f32,
+    pub height: f32,
+    pub time: f32,
+    pub fish: Vec<Fish>,
+    /// Every process there is, most of them without a fish.
+    pub total: usize,
+    chance: Chance,
+}
+
+impl Tank {
+    pub fn new(seed: u64) -> Self {
+        Self {
+            width: 0.0,
+            height: 0.0,
+            time: 0.0,
+            fish: Vec::new(),
+            total: 0,
+            chance: Chance::new(seed),
+        }
+    }
+
+    pub fn resize(&mut self, width: f32, height: f32) {
+        (self.width, self.height) = (width, height);
+    }
+
+    /// Fits the fish to a new reading: who is still here keeps swimming, who is gone is gone.
+    pub fn stock(&mut self, reading: Reading) {
+        self.total = reading.procs.len();
+        let mut before = std::mem::take(&mut self.fish);
+        for proc in self.chosen(reading.procs, &before) {
+            let species = Species::of(&proc);
+            let known = before
+                .iter()
+                .position(|f| (f.proc.pid, f.proc.start) == (proc.pid, proc.start));
+            let fish = match known {
+                Some(at) => Fish {
+                    proc,
+                    species,
+                    ..before.swap_remove(at)
+                },
+                None => self.newcomer(proc, species),
+            };
+            self.fish.push(fish);
+        }
+    }
+
+    /// The processes that get a fish: the heaviest and busiest, as many as the water holds.
+    fn chosen(&self, mut procs: Vec<Proc>, before: &[Fish]) -> Vec<Proc> {
+        let weight = |p: &Proc| {
+            let here = before.iter().any(|f| f.proc.pid == p.pid);
+            let weight = (p.bytes >> 20) as f32 + p.cpu * 10.0;
+            // Who already swims stays, unless the other is much heavier: no fish blinks in and out.
+            if here { weight * 1.5 + 5.0 } else { weight }
+        };
+        procs.sort_by(|a, b| weight(b).total_cmp(&weight(a)).then(a.pid.cmp(&b.pid)));
+        let mut room = (self.width * self.height) as usize / WATER_PER_FISH;
+        procs.retain(|p| {
+            let (long, tall) = Species::of(p).size();
+            let cells = (long * tall) as usize;
+            let fits = cells <= room;
+            room -= if fits { cells } else { 0 };
+            fits
+        });
+        procs
+    }
+
+    /// A new fish at the emptiest of a few places, so they spread through the depths.
+    fn newcomer(&mut self, proc: Proc, species: Species) -> Fish {
+        let (long, tall) = species.size();
+        let (wall, floor) = (self.width - long, self.height - tall);
+        let mut place = || {
+            let chance = &mut self.chance;
+            (chance.below(wall.max(0.0)), chance.below(floor.max(0.0)))
+        };
+        let places: [(f32, f32); 12] = std::array::from_fn(|_| place());
+        let crowd = |(x, y): (f32, f32)| -> f32 {
+            let shared = |f: &Fish| {
+                let (l, t) = f.species.size();
+                let rows = ((y + tall).min(f.y + t) - y.max(f.y)).max(0.0);
+                let columns = ((x + long).min(f.x + l) - x.max(f.x)).max(0.0);
+                rows * (columns + 2.0)
+            };
+            self.fish.iter().map(shared).sum()
+        };
+        let (x, y) = places
+            .into_iter()
+            .min_by(|a, b| crowd(*a).total_cmp(&crowd(*b)))
+            .unwrap_or_default();
+        Fish {
+            proc,
+            species,
+            x,
+            y,
+            right: self.chance.below(1.0) < 0.5,
+            home: y,
+            phase: self.chance.below(6.0),
+        }
+    }
+
+    /// Everything moves on by `dt` seconds.
+    pub fn swim(&mut self, dt: f32) {
+        self.time += dt;
+        for fish in &mut self.fish {
+            // Now and then one turns round for no reason, as fish do.
+            if self.chance.below(1.0) < 0.05 * dt {
+                fish.right = !fish.right;
+            }
+            fish.glide(dt, self.time, self.width, self.height);
+        }
+    }
+}

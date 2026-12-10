@@ -1,0 +1,41 @@
+# How fish swim
+
+```tree
+How fish swim: a reading comes in, the tank fits its fish to it, and they move
+├── 1. Choose who swims ... the heaviest and busiest, as many as the water holds
+│   ├── Who already swims → stays, unless another is much heavier #`if here {`
+│   └── No room → no fish, still counted #`let fits`
+├── 2. Pick its shape ..... by memory
+│   ├── Under 16 MB → a fry #`0..16 =>`
+│   ├── Under 64 MB → a minnow #`16..64 =>`
+│   ├── Under 256 MB → an angelfish or a perch, by its name #`64..256 if`
+│   ├── Under 1 GB → a tuna #`256..1024 =>`
+│   └── More → a whale #`_ => Self::Whale`
+├── 3. Find it a place .... the emptiest of twelve
+└── 4. Swim ............... fifteen times a second
+    ├── CPU → speed, from a drift to twelve cells a second
+    ├── The glass → it turns round #`if self.x <= 0.0`
+    └── Now and then → it turns for no reason #`if self.chance.below(1.0) < 0.05 * dt`
+```
+
+All of it is in `src/tank.rs`. A tank never reads the machine and never draws, so a test can make one, let it swim and look.
+
+## Choose who swims
+
+`src/tank.rs#stock` keeps the fish it knows, by pid and start, and `src/tank.rs#chosen` says who gets in. A cell of fish needs five of water: `src/tank.rs#WATER_PER_FISH`.
+
+## Pick its shape
+
+`src/tank.rs#of`, and the drawing of each in `src/tank.rs#art`. They all swim right; `src/tank.rs#mirrored` turns one round.
+
+## Find it a place
+
+`src/tank.rs#newcomer` tries twelve and keeps the one that shares the least water with the others.
+
+## Swim
+
+`src/tank.rs#swim` moves everything, each fish by its own `src/tank.rs#glide`.
+
+## CPU
+
+`src/tank.rs#speed`. It goes by the root, so 5% of a core already shows. Past one full core nobody gets faster.
