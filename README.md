@@ -4,13 +4,53 @@
 
 This project is a sample, made for the demos of [treefy](https://github.com/Ouzx/treefy). Its history and its pull requests are made for them too. The code is real and runs.
 
+```text
+---------~~~~~~~-----------~~~~~~~-----------~~~~~~~-----------~~~~~~~----------
+                        ____________
+            |\_/|  _.--'            '-.
+             \  '-'                    \
+             '-.              _      °  |
+                '-._   _      \\  _____/
+                    '''-'------\\'
+
+                                          ><((°>
+                                                             <><
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 3 of 3 swim                                                space pause  q quit
+```
+
+- **Memory makes a fish big**: from a fry of a few megabytes to a whale of a gigabyte and more.
+- **CPU makes it fast.**
+
+A busy machine has more processes than a tank has room, so the heaviest and busiest get a fish.
+
 ## Run it
 
 You need Rust 1.95 or newer.
 
 ```sh
 cargo run --release
+NO_COLOR=1 cargo run --release  # the same signs, no paint
 ```
+
+A terminal with true colour looks best, at 80x24 or anything bigger.
+
+| Key | What it does |
+| --- | --- |
+| space | Pause |
+| q | Leave |
 
 ## How it works
 

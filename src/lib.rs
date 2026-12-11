@@ -1,5 +1,7 @@
 //! `top` as an aquarium: every process is a fish.
 
+pub mod app;
 pub mod chance;
+pub mod draw;
 pub mod machine;
 pub mod tank;

@@ -1,0 +1,124 @@
+//! Draws the tank into a buffer: the same tank gives the same picture.
+
+use ratatui::buffer::Buffer;
+use ratatui::style::{Color, Style};
+
+use crate::tank::{Fish, Tank, mirrored};
+
+/// Rows that aren't water: the surface and the line.
+pub const AROUND: u16 = 2;
+
+const TOP: [f32; 3] = [22.0, 104.0, 138.0];
+const DEEP: [f32; 3] = [5.0, 26.0, 62.0];
+const FOAM: Color = Color::Rgb(190, 230, 238);
+const SCALES: [Color; 6] = [
+    Color::Rgb(255, 158, 84),
+    Color::Rgb(255, 214, 102),
+    Color::Rgb(255, 128, 128),
+    Color::Rgb(142, 220, 172),
+    Color::Rgb(196, 170, 255),
+    Color::Rgb(126, 214, 255),
+];
+
+/// One frame. Without colour the same signs are drawn, and nothing else.
+pub fn draw(buf: &mut Buffer, tank: &Tank, colour: bool) {
+    let mut brush = Brush { buf, colour };
+    brush.water(tank);
+    let mut fish: Vec<&Fish> = tank.fish.iter().collect();
+    // Big ones first, so a small one is never lost behind them.
+    fish.sort_by_key(|f| std::cmp::Reverse(f.species.art().len()));
+    for f in fish {
+        brush.fish(f);
+    }
+    brush.line(tank);
+}
+
+struct Brush<'a> {
+    buf: &'a mut Buffer,
+    colour: bool,
+}
+
+impl Brush<'_> {
+    fn ink(&self, colour: Color) -> Style {
+        if self.colour {
+            Style::new().fg(colour)
+        } else {
+            Style::new()
+        }
+    }
+
+    /// One sign at a place in the terminal; outside it, nothing.
+    fn put(&mut self, x: i32, y: i32, sign: char, style: Style) {
+        let (Ok(x), Ok(y)) = (u16::try_from(x), u16::try_from(y)) else {
+            return;
+        };
+        if let Some(cell) = self.buf.cell_mut((x, y)) {
+            cell.set_char(sign).set_style(style);
+        }
+    }
+
+    /// Darker with depth, with slow bands of light from above, and waves on top.
+    fn water(&mut self, tank: &Tank) {
+        let area = self.buf.area;
+        for y in 0..area.height.saturating_sub(1) {
+            let depth = f32::from(y) / f32::from(area.height);
+            for x in 0..area.width {
+                let slant = f32::from(x) * 0.12 + f32::from(y) * 0.3;
+                let light = (slant + tank.time * 0.25).sin().max(0.0) * 16.0 * (1.0 - depth);
+                let mix = |i: usize| (TOP[i] + (DEEP[i] - TOP[i]) * depth + light) as u8;
+                if self.colour {
+                    self.buf[(x, y)].set_bg(Color::Rgb(mix(0), mix(1), mix(2)));
+                }
+                if y == 0 {
+                    let wave = (f32::from(x) * 0.35 + tank.time).sin();
+                    let sign = if wave > 0.3 { '~' } else { '-' };
+                    self.put(x.into(), 0, sign, self.ink(FOAM));
+                }
+            }
+        }
+    }
+
+    /// Processes of one name share a colour, so a family is easy to spot.
+    fn fish(&mut self, fish: &Fish) {
+        let sum: usize = fish.proc.name.bytes().map(usize::from).sum();
+        let scales = self.ink(SCALES[sum % SCALES.len()]);
+        for (row, line) in fish.species.art().iter().enumerate() {
+            let line = if fish.right {
+                (*line).to_string()
+            } else {
+                mirrored(line)
+            };
+            for (column, sign) in line.chars().enumerate() {
+                let style = if sign == '°' { self.ink(FOAM) } else { scales };
+                if sign != '~' {
+                    let (x, y) = (fish.x as i32 + column as i32, fish.y as i32 + row as i32);
+                    self.put(x, y + 1, sign, style);
+                }
+            }
+        }
+    }
+
+    /// The bottom line: the picked fish, and the keys when there is room for them.
+    fn line(&mut self, tank: &Tank) {
+        let area = self.buf.area;
+        let Some(y) = area.height.checked_sub(1) else {
+            return;
+        };
+        let style = if self.colour {
+            Style::new().fg(FOAM).bg(Color::Rgb(8, 20, 40))
+        } else {
+            Style::new()
+        };
+        let shown = format!("{} of {} swim", tank.fish.len(), tank.total);
+        let left = format!(" {shown}");
+        let right = "space pause  q quit ".to_string();
+        let width = usize::from(area.width);
+        self.buf.set_stringn(0, y, " ".repeat(width), width, style);
+        // set_stringn leaves control signs out, so a process can't name itself into our terminal.
+        let (end, _) = self.buf.set_stringn(0, y, &left, width, style);
+        if usize::from(end) + right.len() < width {
+            let x = area.width - right.len() as u16;
+            self.buf.set_stringn(x, y, right, width, style);
+        }
+    }
+}
