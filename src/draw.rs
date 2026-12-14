@@ -27,6 +27,7 @@ pub fn draw(buf: &mut Buffer, tank: &Tank, colour: bool) {
     let mut brush = Brush { buf, colour };
     brush.water(tank);
     brush.sand(tank);
+    brush.weeds(tank);
     let mut fish: Vec<&Fish> = tank.fish.iter().collect();
     // Big ones first, so a small one is never lost behind them.
     fish.sort_by_key(|f| std::cmp::Reverse(f.species.art().len()));
@@ -100,6 +101,21 @@ impl Brush<'_> {
                 Style::new()
             };
             self.put(x, top + 1, grain, flat);
+        }
+    }
+
+    /// Weeds bend more the higher they get.
+    fn weeds(&mut self, tank: &Tank) {
+        for weed in &tank.weeds {
+            let tall = weed.tall as i32;
+            for up in 0..tall {
+                let bend = (tank.time * 0.8 + weed.phase + up as f32 * 0.5).sin();
+                let x = weed.x + bend * (up as f32 * 0.2).min(1.2);
+                let sign = if bend > 0.0 { ')' } else { '(' };
+                let green = (90 + 90 * up / tall) as u8;
+                let style = self.ink(Color::Rgb(40, green, 80));
+                self.put(x as i32, tank.height as i32 - up, sign, style);
+            }
         }
     }
 
