@@ -5,11 +5,13 @@ use ratatui::style::{Color, Style};
 
 use crate::tank::{Fish, Tank, mirrored};
 
-/// Rows that aren't water: the surface and the line.
-pub const AROUND: u16 = 2;
+/// Rows that aren't water: the surface, two of sand and the line.
+pub const AROUND: u16 = 4;
 
 const TOP: [f32; 3] = [22.0, 104.0, 138.0];
 const DEEP: [f32; 3] = [5.0, 26.0, 62.0];
+const SAND: Color = Color::Rgb(214, 184, 122);
+const GRAIN: Color = Color::Rgb(150, 122, 74);
 const FOAM: Color = Color::Rgb(190, 230, 238);
 const SCALES: [Color; 6] = [
     Color::Rgb(255, 158, 84),
@@ -24,6 +26,7 @@ const SCALES: [Color; 6] = [
 pub fn draw(buf: &mut Buffer, tank: &Tank, colour: bool) {
     let mut brush = Brush { buf, colour };
     brush.water(tank);
+    brush.sand(tank);
     let mut fish: Vec<&Fish> = tank.fish.iter().collect();
     // Big ones first, so a small one is never lost behind them.
     fish.sort_by_key(|f| std::cmp::Reverse(f.species.art().len()));
@@ -75,6 +78,28 @@ impl Brush<'_> {
                     self.put(x.into(), 0, sign, self.ink(FOAM));
                 }
             }
+        }
+    }
+
+    /// Low dunes, then flat sand with a grain here and there.
+    fn sand(&mut self, tank: &Tank) {
+        const DUNE: [char; 4] = ['▁', '▂', '▃', '▄'];
+        let top = tank.height as i32 + 1;
+        for x in 0..tank.width as i32 {
+            let hill = (x as f32 * 0.11).sin() + (x as f32 * 0.047).cos();
+            let dune = DUNE[((hill + 2.0) as usize).min(3)];
+            self.put(x, top, dune, self.ink(SAND));
+            let grain = match x * x % 23 {
+                0..3 => '.',
+                3 => 'o',
+                _ => ' ',
+            };
+            let flat = if self.colour {
+                Style::new().fg(GRAIN).bg(SAND)
+            } else {
+                Style::new()
+            };
+            self.put(x, top + 1, grain, flat);
         }
     }
 

@@ -4,6 +4,7 @@
 Legend: ① must read
 Drawing the tank: from the back to the front, each over the last
 ├── The water ... darker with depth, light from above
+├── The sand .... low dunes, a grain here and there
 ├── The fish .... big ones first, so no small one is lost behind them
 │   └── One name → one colour
 ├── The bottom line
@@ -18,6 +19,10 @@ All of it is in `src/draw.rs`, drawn into a buffer: a test draws one with no ter
 ## The water
 
 `src/draw.rs#water`, waves on the top row.
+
+## The sand
+
+`src/draw.rs#sand`, two rows.
 
 ## The fish
 

@@ -12,7 +12,6 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
              '-.              _      °  |
                 '-._   _      \\  _____/
                     '''-'------\\'
-
                                           ><((°>
                                                              <><
 
@@ -27,7 +26,8 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
 
 
 
-
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▃▃▃▃▂▂▂▂▂
+..   . o        o .   ...   . o        o .   ...   . o        o .   ...   . o
  3 of 3 swim                                                space pause  q quit
 ```
 
