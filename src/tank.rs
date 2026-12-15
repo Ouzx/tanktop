@@ -115,12 +115,20 @@ impl Fish {
     }
 }
 
+pub struct Weed {
+    pub x: f32,
+    /// Cells above the sand.
+    pub tall: f32,
+    pub phase: f32,
+}
+
 pub struct Tank {
     /// The water's size in cells, without the surface, the floor and the line.
     pub width: f32,
     pub height: f32,
     pub time: f32,
     pub fish: Vec<Fish>,
+    pub weeds: Vec<Weed>,
     /// Every process there is, most of them without a fish.
     pub total: usize,
     chance: Chance,
@@ -133,6 +141,7 @@ impl Tank {
             height: 0.0,
             time: 0.0,
             fish: Vec::new(),
+            weeds: Vec::new(),
             total: 0,
             chance: Chance::new(seed),
         }
@@ -140,6 +149,15 @@ impl Tank {
 
     pub fn resize(&mut self, width: f32, height: f32) {
         (self.width, self.height) = (width, height);
+        let weeds = (width / 9.0) as usize;
+        let chance = &mut self.chance;
+        self.weeds = (0..weeds)
+            .map(|_| Weed {
+                x: chance.below(width),
+                tall: 2.0 + chance.below((height * 0.4).min(9.0)),
+                phase: chance.below(6.0),
+            })
+            .collect();
     }
 
     /// Fits the fish to a new reading: who is still here keeps swimming, who is gone is gone.

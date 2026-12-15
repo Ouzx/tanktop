@@ -3,14 +3,15 @@
 ```tree
 Legend: ① must read
 Drawing the tank: from the back to the front, each over the last
-├── The water ... darker with depth, light from above
-├── The fish .... big ones first, so no small one is lost behind them
+├── The water ................ darker with depth, light from above
+├── The sand and the weeds ... weeds bend more the higher they get
+├── The fish ................. big ones first, so no small one is lost behind them
 │   └── One name → one colour
 ├── The bottom line
 │   ├── Else → how many of all swim
 │   ├── Too narrow for both → the keys go first #`if usize::from(end)`
 │   └── ① Control signs in a name → left out
-└── No colour ... env#NO_COLOR is set → the same signs, no paint
+└── No colour ................ env#NO_COLOR is set → the same signs, no paint
 ```
 
 All of it is in `src/draw.rs`, drawn into a buffer: a test draws one with no terminal and compares it with `src/draw.rs#draw`'s last picture.
@@ -18,6 +19,10 @@ All of it is in `src/draw.rs`, drawn into a buffer: a test draws one with no ter
 ## The water
 
 `src/draw.rs#water`, waves on the top row.
+
+## The sand and the weeds
+
+`src/draw.rs#sand` takes two rows. `src/draw.rs#weeds` draws what `src/tank.rs#Weed` says, as tall as `src/tank.rs#resize` let it grow.
 
 ## The fish
 
