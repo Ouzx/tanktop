@@ -28,7 +28,7 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
         (                      ) )   )     (  (  (                       )
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▃▃▃▃▂▂▂▂▂
 ..   . o        o .   ...   . o        o .   ...   . o        o .   ...   . o
- 3 of 3 swim                                                space pause  q quit
+ 3 of 3 swim                                      tab pick  space pause  q quit
 ```
 
 - **Memory makes a fish big**: from a fry of a few megabytes to a whale of a gigabyte and more.
@@ -49,6 +49,7 @@ A terminal with true colour looks best, at 80x24 or anything bigger.
 
 | Key | What it does |
 | --- | --- |
+| tab, shift+tab | Pick the next fish, or the one before; the bottom line names it |
 | space | Pause |
 | q | Leave |
 

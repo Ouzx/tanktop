@@ -66,3 +66,17 @@ fn a_tiny_terminal_is_no_reason_to_panic() {
         frame(&mut App::new(Box::new(Three), 7), width, height, true);
     }
 }
+
+/// A process picks its own name, so it must not write its own escape codes.
+#[test]
+fn a_name_cannot_write_to_the_terminal() {
+    let mut app = App::new(Box::new(Three), 7);
+    app.resize(80, 24);
+    app.tick(0.0);
+    while app.tank.picked().is_none_or(|f| f.proc.pid != 12) {
+        app.tank.pick(true);
+    }
+    let terminal = frame(&mut app, 80, 24, true);
+    let cells = &terminal.backend().buffer().content;
+    assert!(cells.iter().all(|c| !c.symbol().contains(char::is_control)));
+}

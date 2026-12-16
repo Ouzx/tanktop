@@ -86,3 +86,38 @@ fn who_stays_keeps_swimming_and_who_ends_is_gone() {
     assert_eq!(place(&tank, 1), before);
     assert_eq!(place(&tank, 2), None);
 }
+
+#[test]
+fn picking_goes_round_from_left_to_right() {
+    let mut tank = tank((1..5).map(|pid| proc(pid, 4, 0.0)).collect());
+    let mut seen = Vec::new();
+    for _ in 0..4 {
+        tank.pick(true);
+        seen.push(tank.picked().unwrap().x);
+    }
+    assert!(seen.is_sorted());
+    tank.pick(true);
+    assert_eq!(tank.picked().unwrap().x, seen[0]);
+    tank.pick(false);
+    assert_eq!(tank.picked().unwrap().x, seen[3]);
+}
+
+#[test]
+fn a_reused_pid_is_another_fish() {
+    let mut tank = tank(vec![proc(7, 4, 0.0)]);
+    tank.pick(true);
+    let later = Proc {
+        start: 200,
+        ..proc(7, 4, 0.0)
+    };
+    let procs = vec![later];
+    tank.stock(Reading { procs, load: 0.0 });
+    assert!(tank.picked().is_none());
+}
+
+#[test]
+fn an_empty_tank_has_nothing_to_pick() {
+    let mut tank = tank(vec![]);
+    tank.pick(true);
+    assert!(tank.picked().is_none());
+}

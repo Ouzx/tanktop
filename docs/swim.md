@@ -4,6 +4,7 @@
 How fish swim: a reading comes in, the tank fits its fish to it, and they move
 ├── 1. Choose who swims ... the heaviest and busiest, as many as the water holds
 │   ├── Who already swims → stays, unless another is much heavier #`if here {`
+│   ├── The picked one → always stays #`if picked {`
 │   └── No room → no fish, still counted #`let fits`
 ├── 2. Pick its shape ..... by memory
 │   ├── Under 16 MB → a fry #`0..16 =>`

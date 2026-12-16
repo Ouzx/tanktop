@@ -53,6 +53,8 @@ impl App {
             KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => self.done = true,
             KeyCode::Char('q') | KeyCode::Esc => self.done = true,
             KeyCode::Char(' ') => self.paused = !self.paused,
+            KeyCode::Tab | KeyCode::Right => self.tank.pick(true),
+            KeyCode::BackTab | KeyCode::Left => self.tank.pick(false),
             _ => {}
         }
     }

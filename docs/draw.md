@@ -7,7 +7,9 @@ Drawing the tank: from the back to the front, each over the last
 ├── The sand and the weeds ... weeds bend more the higher they get
 ├── The fish ................. big ones first, so no small one is lost behind them
 │   └── One name → one colour
+├── The hooks ................ [ and ] around the picked one
 ├── The bottom line
+│   ├── A fish is picked → its pid, name, memory and CPU
 │   ├── Else → how many of all swim
 │   ├── Too narrow for both → the keys go first #`if usize::from(end)`
 │   └── ① Control signs in a name → left out
@@ -28,9 +30,13 @@ All of it is in `src/draw.rs`, drawn into a buffer: a test draws one with no ter
 
 `src/draw.rs#fish`. A `~` in a drawing is water that shows through.
 
+## The hooks
+
+`src/draw.rs#pick`. Signs, not a colour, so they show without one too.
+
 ## The bottom line
 
-`src/draw.rs#line`.
+`src/draw.rs#line`, with the words from `src/draw.rs#named`.
 
 ## Control signs in a name
 

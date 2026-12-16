@@ -1,7 +1,7 @@
 //! Draws the tank into a buffer: the same tank gives the same picture.
 
 use ratatui::buffer::Buffer;
-use ratatui::style::{Color, Style};
+use ratatui::style::{Color, Modifier, Style};
 
 use crate::tank::{Fish, Tank, mirrored};
 
@@ -33,6 +33,9 @@ pub fn draw(buf: &mut Buffer, tank: &Tank, colour: bool) {
     fish.sort_by_key(|f| std::cmp::Reverse(f.species.art().len()));
     for f in fish {
         brush.fish(f);
+    }
+    if let Some(f) = tank.picked() {
+        brush.pick(f);
     }
     brush.line(tank);
 }
@@ -139,6 +142,15 @@ impl Brush<'_> {
         }
     }
 
+    /// Two hooks around the picked fish, seen with colour and without.
+    fn pick(&mut self, fish: &Fish) {
+        let (long, tall) = fish.species.size();
+        let y = fish.y as i32 + tall as i32 / 2 + 1;
+        let style = self.ink(Color::White).add_modifier(Modifier::BOLD);
+        self.put(fish.x as i32 - 2, y, '[', style);
+        self.put(fish.x as i32 + long as i32 + 1, y, ']', style);
+    }
+
     /// The bottom line: the picked fish, and the keys when there is room for them.
     fn line(&mut self, tank: &Tank) {
         let area = self.buf.area;
@@ -151,8 +163,10 @@ impl Brush<'_> {
             Style::new()
         };
         let shown = format!("{} of {} swim", tank.fish.len(), tank.total);
-        let left = format!(" {shown}");
-        let right = "space pause  q quit ".to_string();
+        let left = tank
+            .picked()
+            .map_or_else(|| format!(" {shown}"), |f| format!(" {}", named(f, tank)));
+        let right = "tab pick  space pause  q quit ".to_string();
         let width = usize::from(area.width);
         self.buf.set_stringn(0, y, " ".repeat(width), width, style);
         // set_stringn leaves control signs out, so a process can't name itself into our terminal.
@@ -162,4 +176,13 @@ impl Brush<'_> {
             self.buf.set_stringn(x, y, right, width, style);
         }
     }
+}
+
+fn named(fish: &Fish, _tank: &Tank) -> String {
+    let p = &fish.proc;
+    let size = match p.bytes >> 20 {
+        mb @ 0..1024 => format!("{mb} MB"),
+        mb => format!("{:.1} GB", mb as f32 / 1024.0),
+    };
+    format!("{} {}  {size}  {:.0}% CPU", p.pid, p.name, p.cpu)
 }

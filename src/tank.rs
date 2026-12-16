@@ -131,6 +131,8 @@ pub struct Tank {
     pub weeds: Vec<Weed>,
     /// Every process there is, most of them without a fish.
     pub total: usize,
+    /// The picked fish's process, by pid and start.
+    picked: Option<(u32, u64)>,
     chance: Chance,
 }
 
@@ -143,6 +145,7 @@ impl Tank {
             fish: Vec::new(),
             weeds: Vec::new(),
             total: 0,
+            picked: None,
             chance: Chance::new(seed),
         }
     }
@@ -185,9 +188,11 @@ impl Tank {
     fn chosen(&self, mut procs: Vec<Proc>, before: &[Fish]) -> Vec<Proc> {
         let weight = |p: &Proc| {
             let here = before.iter().any(|f| f.proc.pid == p.pid);
+            let picked = self.picked == Some((p.pid, p.start));
             let weight = (p.bytes >> 20) as f32 + p.cpu * 10.0;
             // Who already swims stays, unless the other is much heavier: no fish blinks in and out.
-            if here { weight * 1.5 + 5.0 } else { weight }
+            let weight = if here { weight * 1.5 + 5.0 } else { weight };
+            if picked { f32::INFINITY } else { weight }
         };
         procs.sort_by(|a, b| weight(b).total_cmp(&weight(a)).then(a.pid.cmp(&b.pid)));
         let mut room = (self.width * self.height) as usize / WATER_PER_FISH;
@@ -244,5 +249,25 @@ impl Tank {
             }
             fish.glide(dt, self.time, self.width, self.height);
         }
+    }
+
+    pub fn picked(&self) -> Option<&Fish> {
+        self.fish
+            .iter()
+            .find(|f| self.picked == Some((f.proc.pid, f.proc.start)))
+    }
+
+    /// Picks the next fish, or the one before, from left to right as they swim now.
+    pub fn pick(&mut self, forward: bool) {
+        let mut row: Vec<&Fish> = self.fish.iter().collect();
+        row.sort_by(|a, b| a.x.total_cmp(&b.x));
+        if !forward {
+            row.reverse();
+        }
+        let now = row
+            .iter()
+            .position(|f| self.picked == Some((f.proc.pid, f.proc.start)));
+        let next = now.map_or(0, |at| (at + 1) % row.len());
+        self.picked = row.get(next).map(|f| (f.proc.pid, f.proc.start));
     }
 }
