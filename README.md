@@ -42,6 +42,7 @@ You need Rust 1.95 or newer.
 
 ```sh
 cargo run --release
+cargo run --release -- --demo   # made-up processes, nothing of this machine's
 NO_COLOR=1 cargo run --release  # the same signs, no paint
 ```
 
