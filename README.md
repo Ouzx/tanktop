@@ -7,28 +7,28 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
 ```text
 ---------~~~~~~~-----------~~~~~~~-----------~~~~~~~-----------~~~~~~~----------
 
-
-
-    ><((°>
-
-
-                                              ><>
-
-
-
-
-                                             )
-                  ____________              )    )                      (
-               .-'            '--._  |\_/|  )     )                     (
-              /                    '-'  /  (      )                      )
-             |  °      _              .-'  ( (    )                      )
-        (     \_____  //      _   _.-'     (  (   )                      )
-        (           '//------'-'''   (     (  (  )                       )
+                __|\__
+            _.-'      '-._ /|
+           < °   (( (((   < |
+            ‾'-.__  __.-'‾ \|
+                  |/                                                   |\
+                                                                      _| \_
+                                                                    <°  || ><
+                                                                      ‾| /‾
+                                                                       |/
+          ><>
+           <°))><                            )
+                            ____________    )    )                      (
+                |\_/|  _.--'            '-. )     )                     (
+                 \  '-'                    \      )                      )
+                 '-.              _      °  |(    )                      )
+        (           '-._   _      \\  _____/  (   )                      )
+        (               '''-'------\\'     (  (  )                       )
         (                      ) )   )     (  (  (                       )
         (                      ) )   )     (  (  (                       )
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▃▃▃▃▂▂▂▂▂
 ..   . o        o .   ...   . o        o .   ...   . o        o .   ...   . o
- 3 of 3 swim                                      tab pick  space pause  q quit
+ 5 of 18 swim                                     tab pick  space pause  q quit
 ```
 
 - **Memory makes a fish big**: from a fry of a few megabytes to a whale of a gigabyte and more.
@@ -42,6 +42,7 @@ You need Rust 1.95 or newer.
 
 ```sh
 cargo run --release
+cargo run --release -- --demo   # made-up processes, nothing of this machine's
 NO_COLOR=1 cargo run --release  # the same signs, no paint
 ```
 

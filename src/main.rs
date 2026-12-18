@@ -3,7 +3,8 @@ use std::time::{Duration, Instant};
 use clap::Parser;
 use color_eyre::eyre::Result;
 use crossterm::event;
-use tanktop::machine::Real;
+use tanktop::demo::Demo;
+use tanktop::machine::{Machine, Real};
 use tanktop::{app::App, draw};
 
 /// Fifteen frames a second: smooth enough for fish, cheap enough for a `top`.
@@ -13,6 +14,10 @@ const FRAME: Duration = Duration::from_millis(66);
 #[derive(Parser)]
 #[command(version)]
 struct Args {
+    /// Swim made-up processes; never look at this machine's
+    #[arg(long)]
+    demo: bool,
+
     /// Where the fish start and how they wander: the same seed, the same tank
     #[arg(long, default_value_t = 7)]
     seed: u64,
@@ -21,7 +26,12 @@ struct Args {
 fn main() -> Result<()> {
     color_eyre::install()?;
     let args = Args::parse();
-    let app = App::new(Box::new(Real::new()?), args.seed);
+    let machine: Box<dyn Machine> = if args.demo {
+        Box::new(Demo::new(args.seed))
+    } else {
+        Box::new(Real::new()?)
+    };
+    let app = App::new(machine, args.seed);
     let mut terminal = ratatui::try_init()?;
     let end = run(&mut terminal, app);
     // The terminal is given back whatever happened, then the error is shown.

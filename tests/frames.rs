@@ -2,6 +2,7 @@
 
 use ratatui::{Terminal, backend::TestBackend};
 use tanktop::app::App;
+use tanktop::demo::Demo;
 use tanktop::draw::draw;
 use tanktop::machine::{Machine, Proc, Reading};
 
@@ -79,4 +80,16 @@ fn a_name_cannot_write_to_the_terminal() {
     let terminal = frame(&mut app, 80, 24, true);
     let cells = &terminal.backend().buffer().content;
     assert!(cells.iter().all(|c| !c.symbol().contains(char::is_control)));
+}
+
+#[test]
+fn the_demo_at_80x24() {
+    let mut app = App::new(Box::new(Demo::new(7)), 7);
+    insta::assert_snapshot!(frame(&mut app, 80, 24, true).backend());
+}
+
+#[test]
+fn the_demo_at_200x50() {
+    let mut app = App::new(Box::new(Demo::new(7)), 7);
+    insta::assert_snapshot!(frame(&mut app, 200, 50, true).backend());
 }
