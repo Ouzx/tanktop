@@ -115,6 +115,12 @@ impl Fish {
     }
 }
 
+pub struct Bubble {
+    pub x: f32,
+    pub y: f32,
+    phase: f32,
+}
+
 pub struct Weed {
     pub x: f32,
     /// Cells above the sand.
@@ -128,9 +134,11 @@ pub struct Tank {
     pub height: f32,
     pub time: f32,
     pub fish: Vec<Fish>,
+    pub bubbles: Vec<Bubble>,
     pub weeds: Vec<Weed>,
     /// Every process there is, most of them without a fish.
     pub total: usize,
+    load: f32,
     /// The picked fish's process, by pid and start.
     picked: Option<(u32, u64)>,
     chance: Chance,
@@ -143,8 +151,10 @@ impl Tank {
             height: 0.0,
             time: 0.0,
             fish: Vec::new(),
+            bubbles: Vec::new(),
             weeds: Vec::new(),
             total: 0,
+            load: 0.0,
             picked: None,
             chance: Chance::new(seed),
         }
@@ -161,11 +171,13 @@ impl Tank {
                 phase: chance.below(6.0),
             })
             .collect();
+        self.bubbles.retain(|b| b.x < width && b.y < height);
     }
 
     /// Fits the fish to a new reading: who is still here keeps swimming, who is gone is gone.
     pub fn stock(&mut self, reading: Reading) {
         self.total = reading.procs.len();
+        self.load = reading.load.clamp(0.0, 1.0);
         let mut before = std::mem::take(&mut self.fish);
         for proc in self.chosen(reading.procs, &before) {
             let species = Species::of(&proc);
@@ -248,6 +260,24 @@ impl Tank {
                 fish.right = !fish.right;
             }
             fish.glide(dt, self.time, self.width, self.height);
+        }
+        self.rise(dt);
+    }
+
+    /// Bubbles go up and pop at the surface; a busier machine lets out more.
+    fn rise(&mut self, dt: f32) {
+        for bubble in &mut self.bubbles {
+            bubble.y -= 3.0 * dt;
+            bubble.x += (self.time * 2.0 + bubble.phase).sin() * dt;
+        }
+        self.bubbles.retain(|b| b.y >= 0.0);
+        let a_second = (0.3 + 8.0 * self.load) * self.width / 80.0;
+        if self.chance.below(1.0) < a_second * dt {
+            self.bubbles.push(Bubble {
+                x: self.chance.below(self.width),
+                y: self.height - 1.0,
+                phase: self.chance.below(6.0),
+            });
         }
     }
 

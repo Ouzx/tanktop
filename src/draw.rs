@@ -28,6 +28,7 @@ pub fn draw(buf: &mut Buffer, tank: &Tank, colour: bool) {
     brush.water(tank);
     brush.sand(tank);
     brush.weeds(tank);
+    brush.bubbles(tank);
     let mut fish: Vec<&Fish> = tank.fish.iter().collect();
     // Big ones first, so a small one is never lost behind them.
     fish.sort_by_key(|f| std::cmp::Reverse(f.species.art().len()));
@@ -119,6 +120,18 @@ impl Brush<'_> {
                 let style = self.ink(Color::Rgb(40, green, 80));
                 self.put(x as i32, tank.height as i32 - up, sign, style);
             }
+        }
+    }
+
+    /// A bubble grows on its way up, as the water above it gets lighter.
+    fn bubbles(&mut self, tank: &Tank) {
+        for bubble in &tank.bubbles {
+            let sign = match bubble.y / tank.height {
+                deep if deep > 0.66 => '.',
+                deep if deep > 0.33 => 'o',
+                _ => 'O',
+            };
+            self.put(bubble.x as i32, bubble.y as i32 + 1, sign, self.ink(FOAM));
         }
     }
 

@@ -5,6 +5,7 @@ Legend: ① must read
 Drawing the tank: from the back to the front, each over the last
 ├── The water ................ darker with depth, light from above
 ├── The sand and the weeds ... weeds bend more the higher they get
+├── The bubbles .............. bigger on their way up
 ├── The fish ................. big ones first, so no small one is lost behind them
 │   └── One name → one colour
 ├── The hooks ................ [ and ] around the picked one
@@ -25,6 +26,10 @@ All of it is in `src/draw.rs`, drawn into a buffer: a test draws one with no ter
 ## The sand and the weeds
 
 `src/draw.rs#sand` takes two rows. `src/draw.rs#weeds` draws what `src/tank.rs#Weed` says, as tall as `src/tank.rs#resize` let it grow.
+
+## The bubbles
+
+`src/draw.rs#bubbles`.
 
 ## The fish
 

@@ -7,20 +7,20 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
 ```text
 ---------~~~~~~~-----------~~~~~~~-----------~~~~~~~-----------~~~~~~~----------
 
-                __|\__
+               O__|\__    O                                 O
             _.-'      '-._ /|
-           < °   (( (((   < |
-            ‾'-.__  __.-'‾ \|
+           < °   (( (((   < |                                         O
+            ‾'-.__  __.-'‾ \|                                                 O
                   |/                                                   |\
-                                                                      _| \_
+   O                                                                  _| \_
                                                                     <°  || ><
-                                                                      ‾| /‾
-                                                                       |/
-          ><>
+                o                                                     ‾| /‾
+                                                                       |/ o  o
+  <><  o
            <°))><                            )
-                            ____________    )    )                      (
+      o                     ____________    )    )                      (
                 |\_/|  _.--'            '-. )     )                     (
-                 \  '-'                    \      )                      )
+                 \  '-'                    \      )              .       )
                  '-.              _      °  |(    )                      )
         (           '-._   _      \\  _____/  (   )                      )
         (               '''-'------\\'     (  (  )                       )
@@ -33,6 +33,7 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
 
 - **Memory makes a fish big**: from a fry of a few megabytes to a whale of a gigabyte and more.
 - **CPU makes it fast.**
+- **Bubbles rise with the load** of the whole machine.
 
 A busy machine has more processes than a tank has room, so the heaviest and busiest get a fish.
 

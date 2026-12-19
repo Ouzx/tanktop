@@ -16,6 +16,7 @@ How fish swim: a reading comes in, the tank fits its fish to it, and they move
 └── 4. Swim ............... fifteen times a second
     ├── CPU → speed, from a drift to twelve cells a second
     ├── The glass → it turns round #`if self.x <= 0.0`
+    ├── Bubbles → up, more of them the busier the machine
     └── Now and then → it turns for no reason #`if self.chance.below(1.0) < 0.05 * dt`
 ```
 
@@ -40,3 +41,7 @@ All of it is in `src/tank.rs`. A tank never reads the machine and never draws, s
 ## CPU
 
 `src/tank.rs#speed`. It goes by the root, so 5% of a core already shows. Past one full core nobody gets faster.
+
+## Bubbles
+
+`src/tank.rs#rise`: eight a second at full load on 80 columns, one every three seconds at rest.

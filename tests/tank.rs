@@ -121,3 +121,17 @@ fn an_empty_tank_has_nothing_to_pick() {
     tank.pick(true);
     assert!(tank.picked().is_none());
 }
+
+#[test]
+fn bubbles_rise_with_the_load() {
+    let after_a_minute = |load| {
+        let mut tank = Tank::new(1);
+        tank.resize(80.0, 20.0);
+        let procs = vec![];
+        tank.stock(Reading { procs, load });
+        (0..900).for_each(|_| tank.swim(1.0 / 15.0));
+        tank.bubbles.len()
+    };
+    assert!(after_a_minute(0.0) < after_a_minute(0.4));
+    assert!(after_a_minute(0.4) < after_a_minute(1.0));
+}
