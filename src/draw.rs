@@ -196,8 +196,17 @@ impl Brush<'_> {
     }
 }
 
-fn named(fish: &Fish, _tank: &Tank) -> String {
+/// What the line says of a fish. A zombie has no memory or CPU to name, but a parent to blame.
+fn named(fish: &Fish, tank: &Tank) -> String {
     let p = &fish.proc;
+    if let (true, Some(pid)) = (p.zombie, p.parent) {
+        let parent = tank.fish.iter().find(|f| f.proc.pid == pid);
+        let name = parent.map_or(String::new(), |f| format!(" {}", f.proc.name));
+        return format!(
+            "{} {}  zombie: dead, waiting for its parent {pid}{name}",
+            p.pid, p.name
+        );
+    }
     let size = match p.bytes >> 20 {
         mb @ 0..1024 => format!("{mb} MB"),
         mb => format!("{:.1} GB", mb as f32 / 1024.0),
