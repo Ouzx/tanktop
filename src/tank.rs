@@ -9,6 +9,8 @@ const WATER_PER_FISH: usize = 5;
 /// What a fish looks like. Memory decides, so a leak grows from a fry to a whale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Species {
+    /// A zombie gave its memory back when it died: only bones are left.
+    Bones,
     Fry,
     Minnow,
     Perch,
@@ -19,6 +21,9 @@ pub enum Species {
 
 impl Species {
     pub fn of(proc: &Proc) -> Self {
+        if proc.zombie {
+            return Self::Bones;
+        }
         match proc.bytes >> 20 {
             0..16 => Self::Fry,
             16..64 => Self::Minnow,
@@ -33,6 +38,8 @@ impl Species {
     /// Swimming right, every line as wide as the first. `~` is water that shows through.
     pub fn art(self) -> &'static [&'static str] {
         match self {
+            // Belly up: its fins point at the surface.
+            Self::Bones => &["~~v~~v~~~", ">-+++-(x>"],
             Self::Fry => &["><>"],
             Self::Minnow => &["><((°>"],
             Self::Perch => &["~~~_/|__~~", "|\\.' )) °.", "|/'.__)).'"],
@@ -103,6 +110,11 @@ impl Fish {
         let (long, tall) = self.species.size();
         // A tank smaller than the fish still holds it, at its left and top.
         let (wall, floor) = ((width - long).max(0.0), (height - tall).max(0.0));
+        if self.species == Species::Bones {
+            self.y = (self.y - 1.5 * dt).clamp(0.0, floor);
+            self.x = (self.x + (time * 0.4 + self.phase).sin() * 0.4 * dt).clamp(0.0, wall);
+            return;
+        }
         let step = self.speed() * dt;
         self.x += if self.right { step } else { -step };
         if self.x <= 0.0 {
@@ -204,6 +216,8 @@ impl Tank {
             let weight = (p.bytes >> 20) as f32 + p.cpu * 10.0;
             // Who already swims stays, unless the other is much heavier: no fish blinks in and out.
             let weight = if here { weight * 1.5 + 5.0 } else { weight };
+            // A zombie weighs nothing and is worth seeing.
+            let weight = if p.zombie { f32::MAX } else { weight };
             if picked { f32::INFINITY } else { weight }
         };
         procs.sort_by(|a, b| weight(b).total_cmp(&weight(a)).then(a.pid.cmp(&b.pid)));

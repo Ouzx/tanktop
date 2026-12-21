@@ -44,7 +44,7 @@ fn cpu_makes_a_fish_fast() {
 #[test]
 fn every_species_is_a_full_rectangle() {
     use Species::*;
-    for species in [Fry, Minnow, Perch, Angel, Tuna, Whale] {
+    for species in [Bones, Fry, Minnow, Perch, Angel, Tuna, Whale] {
         let long = species.size().0 as usize;
         for line in species.art() {
             assert_eq!(line.chars().count(), long, "{species:?}: {line}");
@@ -134,4 +134,16 @@ fn bubbles_rise_with_the_load() {
     };
     assert!(after_a_minute(0.0) < after_a_minute(0.4));
     assert!(after_a_minute(0.4) < after_a_minute(1.0));
+}
+
+#[test]
+fn a_zombie_floats_to_the_surface() {
+    let dead = Proc {
+        zombie: true,
+        ..proc(5, 0, 0.0)
+    };
+    let mut tank = tank(vec![dead]);
+    assert_eq!(tank.fish[0].species, Species::Bones);
+    (0..300).for_each(|_| tank.swim(0.1));
+    assert_eq!(tank.fish[0].y, 0.0);
 }

@@ -3,7 +3,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::style::{Color, Modifier, Style};
 
-use crate::tank::{Fish, Tank, mirrored};
+use crate::tank::{Fish, Species, Tank, mirrored};
 
 /// Rows that aren't water: the surface, two of sand and the line.
 pub const AROUND: u16 = 4;
@@ -13,6 +13,7 @@ const DEEP: [f32; 3] = [5.0, 26.0, 62.0];
 const SAND: Color = Color::Rgb(214, 184, 122);
 const GRAIN: Color = Color::Rgb(150, 122, 74);
 const FOAM: Color = Color::Rgb(190, 230, 238);
+const BONE: Color = Color::Rgb(226, 226, 214);
 const SCALES: [Color; 6] = [
     Color::Rgb(255, 158, 84),
     Color::Rgb(255, 214, 102),
@@ -138,7 +139,11 @@ impl Brush<'_> {
     /// Processes of one name share a colour, so a family is easy to spot.
     fn fish(&mut self, fish: &Fish) {
         let sum: usize = fish.proc.name.bytes().map(usize::from).sum();
-        let scales = self.ink(SCALES[sum % SCALES.len()]);
+        let scales = if fish.species == Species::Bones {
+            self.ink(BONE)
+        } else {
+            self.ink(SCALES[sum % SCALES.len()])
+        };
         for (row, line) in fish.species.art().iter().enumerate() {
             let line = if fish.right {
                 (*line).to_string()

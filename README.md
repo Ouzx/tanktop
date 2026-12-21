@@ -6,34 +6,35 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
 
 ```text
 ---------~~~~~~~-----------~~~~~~~-----------~~~~~~~-----------~~~~~~~----------
-
-               O__|\__    O                                 O
-            _.-'      '-._ /|
-           < °   (( (((   < |                                         O
-            ‾'-.__  __.-'‾ \|                                                 O
-                  |/                                                   |\
-   O                                                                  _| \_
-                                                                    <°  || ><
-                o                                                     ‾| /‾
-                                                                       |/ o  o
-  <><  o
-           <°))><                            )
-      o                     ____________    )    )                      (
-                |\_/|  _.--'            '-. )     )                     (
-                 \  '-'                    \      )              .       )
-                 '-.              _      °  |(    )                      )
-        (           '-._   _      \\  _____/  (   )                      )
-        (               '''-'------\\'     (  (  )                       )
+             O  <><                    /|           v  v
+                                     _/ |_       <x)-+++-<
+            O                      >< ||  °>                     v  v
+                                     ‾\ |‾                     >-+++-(x>
+                                 |\    \|       ><>
+                  O         O   _| \_O                         O
+                              <°  || ><
+                                ‾| /‾                                          o
+                        o        |/
+         o
+                                              ____________         o        o
+                                  |\_/|  _.--'            '-.
+                                   \  '-'                    \          (
+                                   '-.              _      °  |         (
+                                      '-._   _      \\  _____/           )
+                                          '''-'------\\'                 )
+        (                        ><((°> <°))><(   )                      )
+      . (       .                    (     (  (  )                       )
         (                      ) )   )     (  (  (                       )
-        (                      ) )   )     (  (  (                       )
+        (                      ) )   )     (  (  (   .                   )
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▃▃▃▃▂▂▂▂▂
 ..   . o        o .   ...   . o        o .   ...   . o        o .   ...   . o
- 5 of 18 swim                                     tab pick  space pause  q quit
+ 9 of 18 swim                                     tab pick  space pause  q quit
 ```
 
 - **Memory makes a fish big**: from a fry of a few megabytes to a whale of a gigabyte and more.
 - **CPU makes it fast.**
 - **Bubbles rise with the load** of the whole machine.
+- **Zombies float at the surface**, belly up, only bones: a dead process whose parent hasn't noticed.
 
 A busy machine has more processes than a tank has room, so the heaviest and busiest get a fish.
 
