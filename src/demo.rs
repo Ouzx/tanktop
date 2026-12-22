@@ -60,4 +60,8 @@ impl Machine for Demo {
         let load = procs.iter().map(|p| p.cpu).sum::<f32>() / 100.0 / CORES;
         Reading { procs, load }
     }
+
+    fn revive(&mut self, pid: u32) -> bool {
+        self.procs.iter().any(|p| p.pid == pid)
+    }
 }

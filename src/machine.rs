@@ -1,8 +1,8 @@
 //! What runs on this machine, as the tank needs it.
 
 use sysinfo::{
-    CpuRefreshKind, Error, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, RefreshKind,
-    System,
+    CpuRefreshKind, Error, Pid, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, RefreshKind,
+    Signal, System,
 };
 
 /// One process at the moment it was read.
@@ -29,6 +29,8 @@ pub struct Reading {
 /// Where processes come from: this machine, or a made-up one.
 pub trait Machine {
     fn read(&mut self) -> Reading;
+    /// Tells a zombie to carry on (SIGCONT). True when the signal was taken.
+    fn revive(&mut self, pid: u32) -> bool;
 }
 
 pub struct Real(System);
@@ -64,5 +66,10 @@ impl Machine for Real {
             procs: procs.collect(),
             load: self.0.global_cpu_usage() / 100.0,
         }
+    }
+
+    fn revive(&mut self, pid: u32) -> bool {
+        let process = self.0.process(Pid::from_u32(pid));
+        process.and_then(|p| p.kill_with(Signal::Continue)) == Some(true)
     }
 }

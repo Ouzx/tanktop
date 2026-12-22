@@ -17,7 +17,7 @@ This machine is in `src/machine.rs`, the made-up one in `src/demo.rs`. Both answ
 
 ## This machine
 
-`src/machine.rs#Real` asks sysinfo. Nothing here needs to be root, and nothing is written.
+`src/machine.rs#Real` asks sysinfo. Nothing here needs to be root. The one thing it does to a process is `src/machine.rs#revive`, a SIGCONT to a zombie; the made-up one only nods, `src/demo.rs#revive`.
 
 ## One process
 
