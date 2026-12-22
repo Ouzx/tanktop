@@ -53,9 +53,17 @@ impl App {
             KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => self.done = true,
             KeyCode::Char('q') | KeyCode::Esc => self.done = true,
             KeyCode::Char(' ') => self.paused = !self.paused,
+            KeyCode::Char('r') => self.revive(),
             KeyCode::Tab | KeyCode::Right => self.tank.pick(true),
             KeyCode::BackTab | KeyCode::Left => self.tank.pick(false),
             _ => {}
+        }
+    }
+
+    /// Sends the picked zombie back among the living.
+    fn revive(&mut self) {
+        if let Some(fish) = self.tank.picked().filter(|f| f.proc.zombie) {
+            self.machine.revive(fish.proc.pid);
         }
     }
 }

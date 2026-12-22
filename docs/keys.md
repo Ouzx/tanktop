@@ -10,6 +10,7 @@ Keys and time: a loop, fifteen times a second, till you leave
 ├── 4. Take the keys pressed since
 │   ├── tag#"key tab" → the next fish, left to right #`KeyCode::Tab`
 │   ├── tag#"key shift+tab" → the one before #`KeyCode::BackTab`
+│   ├── tag#"key r" → the picked zombie is told to carry on #`KeyCode::Char('r')`
 │   ├── tag#"key space" → pause, and on again #`KeyCode::Char(' ')`
 │   └── tag#"key q" → leave #`KeyCode::Char('q')`
 └── Something fails → the terminal is given back first, then the error is shown
@@ -31,7 +32,7 @@ Keys and time: a loop, fifteen times a second, till you leave
 
 ## Take the keys pressed since
 
-`src/app.rs#press`. Escape and ctrl+c leave too, and the arrows pick like tab. `src/tank.rs#pick` says who is next.
+`src/app.rs#press`. Escape and ctrl+c leave too, and the arrows pick like tab. `src/tank.rs#pick` says who is next, `src/app.rs#revive` who gets up.
 
 ## Something fails
 

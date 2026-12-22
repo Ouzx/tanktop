@@ -53,6 +53,7 @@ A terminal with true colour looks best, at 80x24 or anything bigger.
 | Key | What it does |
 | --- | --- |
 | tab, shift+tab | Pick the next fish, or the one before; the bottom line names it |
+| r | Revive the picked zombie |
 | space | Pause |
 | q | Leave |
 
