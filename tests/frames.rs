@@ -93,3 +93,16 @@ fn the_demo_at_200x50() {
     let mut app = App::new(Box::new(Demo::new(7)), 7);
     insta::assert_snapshot!(frame(&mut app, 200, 50, true).backend());
 }
+
+#[test]
+fn the_line_names_who_should_bury_a_zombie() {
+    let mut app = App::new(Box::new(Demo::new(7)), 7);
+    app.resize(80, 24);
+    app.tick(0.0);
+    while app.tank.picked().is_none_or(|f| !f.proc.zombie) {
+        app.tank.pick(true);
+    }
+    let terminal = frame(&mut app, 80, 24, true);
+    let text = terminal.backend().to_string();
+    assert!(text.contains("print-job  zombie: dead, waiting for its parent 402"));
+}
