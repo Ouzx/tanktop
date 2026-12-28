@@ -1,6 +1,11 @@
 //! Every way the net says no, and the one way it says yes.
 
-use tanktop::machine::Proc;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use crossterm::event::KeyCode;
+use tanktop::app::App;
+use tanktop::machine::{Machine, Proc, Reading};
 use tanktop::net::{Verdict, judge};
 
 const ME: u32 = 30;
@@ -83,4 +88,93 @@ fn mine_is_asked_for_first() {
     let mine = proc(40, 1, "me");
     assert_eq!(judge(&mine, &procs(), ME, false), Verdict::Ask);
     assert_eq!(judge(&mine, &procs(), ME, true), Verdict::Send);
+}
+
+type Shared<T> = Rc<RefCell<T>>;
+
+/// A machine that writes signals down and sends none.
+#[derive(Clone)]
+struct Fake {
+    procs: Shared<Vec<Proc>>,
+    sent: Shared<Vec<u32>>,
+}
+
+impl Machine for Fake {
+    fn read(&mut self) -> Reading {
+        let procs = self.procs.borrow().clone();
+        Reading { procs, load: 0.0 }
+    }
+
+    fn term(&mut self, pid: u32) -> bool {
+        self.sent.borrow_mut().push(pid);
+        true
+    }
+
+    fn me(&self) -> u32 {
+        ME
+    }
+}
+
+/// An app with one fish picked, and the fake machine under it.
+fn picked(pid: u32) -> (App, Fake) {
+    let fake = Fake {
+        procs: Rc::new(RefCell::new(procs())),
+        sent: Rc::default(),
+    };
+    let mut app = App::new(Box::new(fake.clone()), 7);
+    app.resize(80, 24);
+    app.tick(0.0);
+    while app.tank.picked().is_none_or(|f| f.proc.pid != pid) {
+        press(&mut app, KeyCode::Tab);
+    }
+    (app, fake)
+}
+
+fn press(app: &mut App, key: KeyCode) {
+    app.press(key.into());
+}
+
+#[test]
+fn n_then_y_sends_one_signal() {
+    let (mut app, fake) = picked(40);
+    press(&mut app, KeyCode::Char('n'));
+    assert!(app.tank.net.is_some() && fake.sent.borrow().is_empty());
+    press(&mut app, KeyCode::Char('y'));
+    assert_eq!(*fake.sent.borrow(), [40]);
+    press(&mut app, KeyCode::Char('y'));
+    assert_eq!(*fake.sent.borrow(), [40], "a second y answers nothing");
+}
+
+#[test]
+fn any_other_key_is_a_no() {
+    let keys = [KeyCode::Char('n'), KeyCode::Tab, KeyCode::Enter];
+    for key in keys {
+        let (mut app, fake) = picked(40);
+        press(&mut app, KeyCode::Char('n'));
+        press(&mut app, key);
+        assert!(app.tank.net.is_none() && app.tank.word.is_none());
+        assert!(fake.sent.borrow().is_empty());
+    }
+}
+
+#[test]
+fn a_refused_fish_gets_no_net_and_no_question() {
+    for pid in [1, 20, ME, 50] {
+        let (mut app, fake) = picked(pid);
+        press(&mut app, KeyCode::Char('n'));
+        assert!(app.tank.net.is_none() && app.tank.word.is_some());
+        press(&mut app, KeyCode::Char('y'));
+        assert!(fake.sent.borrow().is_empty());
+    }
+}
+
+/// The machine moves on while the question waits, so the yes is judged by a new reading.
+#[test]
+fn a_pid_reused_while_it_asked_is_left_alone() {
+    let (mut app, fake) = picked(40);
+    press(&mut app, KeyCode::Char('n'));
+    fake.procs.borrow_mut()[3].start = 200;
+    press(&mut app, KeyCode::Char('y'));
+    assert!(fake.sent.borrow().is_empty());
+    assert!(app.tank.word.unwrap().contains("another process"));
 }

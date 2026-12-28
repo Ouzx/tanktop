@@ -70,4 +70,15 @@ impl Machine for Demo {
         let load = procs.iter().map(|p| p.cpu).sum::<f32>() / 100.0 / CORES;
         Reading { procs, load }
     }
+
+    /// No process to end: the made-up one leaves the cast.
+    fn term(&mut self, pid: u32) -> bool {
+        let before = self.procs.len();
+        self.procs.retain(|p| p.pid != pid);
+        self.procs.len() < before
+    }
+
+    fn me(&self) -> u32 {
+        1377
+    }
 }

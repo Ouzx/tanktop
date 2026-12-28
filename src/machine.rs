@@ -1,8 +1,8 @@
 //! What runs on this machine, as the tank needs it.
 
 use sysinfo::{
-    CpuRefreshKind, Error, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, RefreshKind,
-    System, UpdateKind,
+    CpuRefreshKind, Error, Pid, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, RefreshKind,
+    Signal, System, UpdateKind,
 };
 
 /// One process at the moment it was read.
@@ -31,6 +31,10 @@ pub struct Reading {
 /// Where processes come from: this machine, or a made-up one.
 pub trait Machine {
     fn read(&mut self) -> Reading;
+    /// Asks a process to end (SIGTERM). False when it wasn't sent.
+    fn term(&mut self, pid: u32) -> bool;
+    /// The pid tanktop itself has there.
+    fn me(&self) -> u32;
 }
 
 pub struct Real(System);
@@ -68,5 +72,14 @@ impl Machine for Real {
             procs: procs.collect(),
             load: self.0.global_cpu_usage() / 100.0,
         }
+    }
+
+    fn term(&mut self, pid: u32) -> bool {
+        let process = self.0.process(Pid::from_u32(pid));
+        process.and_then(|p| p.kill_with(Signal::Term)) == Some(true)
+    }
+
+    fn me(&self) -> u32 {
+        std::process::id()
     }
 }

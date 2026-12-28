@@ -25,6 +25,14 @@ impl Machine for Three {
         ];
         Reading { procs, load: 0.2 }
     }
+
+    fn term(&mut self, _: u32) -> bool {
+        false
+    }
+
+    fn me(&self) -> u32 {
+        10
+    }
 }
 
 fn frame(app: &mut App, width: u16, height: u16, colour: bool) -> Terminal<TestBackend> {
