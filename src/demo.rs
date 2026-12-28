@@ -27,6 +27,15 @@ const CAST: [(u32, u32, &str, u64, f32); 18] = [
     (2102, 402, "print-job", 0, 0.0),
 ];
 
+/// pid 1 and its children are the system's, but for the desktop: that and the rest are yours.
+fn owner(pid: u32, parent: u32) -> &'static str {
+    if parent < 2 && pid != 977 {
+        "0"
+    } else {
+        "1000"
+    }
+}
+
 pub struct Demo {
     procs: Vec<Proc>,
     chance: Chance,
@@ -38,6 +47,7 @@ impl Demo {
             pid,
             start: 1_000 + u64::from(pid),
             parent: (parent > 0).then_some(parent),
+            user: Some(owner(pid, parent).into()),
             name: name.into(),
             bytes: megabytes << 20,
             cpu,

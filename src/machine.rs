@@ -2,7 +2,7 @@
 
 use sysinfo::{
     CpuRefreshKind, Error, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, RefreshKind,
-    System,
+    System, UpdateKind,
 };
 
 /// One process at the moment it was read.
@@ -12,6 +12,8 @@ pub struct Proc {
     /// Seconds since 1970. With the pid it names one process: a pid alone is used again.
     pub start: u64,
     pub parent: Option<u32>,
+    /// Who runs it, or none when the machine won't say.
+    pub user: Option<String>,
     pub name: String,
     pub bytes: u64,
     /// Percent of one core, so a busy process with threads goes past 100.
@@ -48,6 +50,7 @@ impl Machine for Real {
         let what = ProcessRefreshKind::nothing()
             .with_cpu()
             .with_memory()
+            .with_user(UpdateKind::Always)
             .without_tasks();
         self.0
             .refresh_processes_specifics(ProcessesToUpdate::All, true, what);
@@ -55,6 +58,7 @@ impl Machine for Real {
             pid: p.pid().as_u32(),
             start: p.start_time(),
             parent: p.parent().map(|pid| pid.as_u32()),
+            user: p.user_id().map(|id| id.to_string()),
             name: p.name().to_string_lossy().into_owned(),
             bytes: p.memory(),
             cpu: p.cpu_usage(),
