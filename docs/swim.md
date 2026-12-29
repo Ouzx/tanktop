@@ -23,11 +23,11 @@ How fish swim: a reading comes in, the tank fits its fish to it, and they move
     └── Now and then → it turns for no reason #`if self.chance.below(1.0) < 0.05 * dt`
 ```
 
-It starts in `src/tank/mod.rs`, with `src/tank/species.rs`, `src/tank/fish.rs` beside it. A tank never reads the machine and never draws, so a test can make one, let it swim and look.
+It starts in `src/tank/mod.rs`, with `src/tank/species.rs`, `src/tank/fish.rs`, `src/tank/school.rs` beside it. A tank never reads the machine and never draws, so a test can make one, let it swim and look.
 
 ## Choose who swims
 
-`src/tank/mod.rs#stock` keeps the fish it knows, by pid and start, and `src/tank/mod.rs#chosen` says who gets in. A cell of fish needs five of water: `src/tank/mod.rs#WATER_PER_FISH`.
+`src/tank/school.rs#stock` keeps the fish it knows, by pid and start, and `src/tank/school.rs#chosen` says who gets in. A cell of fish needs five of water: `src/tank/school.rs#WATER_PER_FISH`.
 
 ## Pick its shape
 
@@ -35,7 +35,7 @@ It starts in `src/tank/mod.rs`, with `src/tank/species.rs`, `src/tank/fish.rs` b
 
 ## Find it a place
 
-`src/tank/mod.rs#newcomer` tries twelve and keeps the one that shares the least water with the others.
+`src/tank/school.rs#newcomer` tries twelve and keeps the one that shares the least water with the others.
 
 ## Swim
 
