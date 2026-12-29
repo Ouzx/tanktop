@@ -26,7 +26,7 @@ All of it is in `src/draw.rs`, drawn into a buffer: a test draws one with no ter
 
 ## The sand and the weeds
 
-`src/draw.rs#sand` takes two rows. `src/draw.rs#weeds` draws what `src/tank.rs#Weed` says, as tall as `src/tank.rs#resize` let it grow.
+`src/draw.rs#sand` takes two rows. `src/draw.rs#weeds` draws what `src/tank/mod.rs#Weed` says, as tall as `src/tank/mod.rs#resize` let it grow.
 
 ## The bubbles
 

@@ -31,7 +31,7 @@ Keys and time: a loop, fifteen times a second, till you leave
 
 ## Take the keys pressed since
 
-`src/app.rs#press`. Escape and ctrl+c leave too, and the arrows pick like tab. `src/tank.rs#pick` says who is next.
+`src/app.rs#press`. Escape and ctrl+c leave too, and the arrows pick like tab. `src/tank/mod.rs#pick` says who is next.
 
 ## Something fails
 

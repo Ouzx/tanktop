@@ -23,28 +23,28 @@ How fish swim: a reading comes in, the tank fits its fish to it, and they move
     └── Now and then → it turns for no reason #`if self.chance.below(1.0) < 0.05 * dt`
 ```
 
-All of it is in `src/tank.rs`. A tank never reads the machine and never draws, so a test can make one, let it swim and look.
+It starts in `src/tank/mod.rs`, with `src/tank/species.rs`, `src/tank/fish.rs` beside it. A tank never reads the machine and never draws, so a test can make one, let it swim and look.
 
 ## Choose who swims
 
-`src/tank.rs#stock` keeps the fish it knows, by pid and start, and `src/tank.rs#chosen` says who gets in. A cell of fish needs five of water: `src/tank.rs#WATER_PER_FISH`.
+`src/tank/mod.rs#stock` keeps the fish it knows, by pid and start, and `src/tank/mod.rs#chosen` says who gets in. A cell of fish needs five of water: `src/tank/mod.rs#WATER_PER_FISH`.
 
 ## Pick its shape
 
-`src/tank.rs#of`, and the drawing of each in `src/tank.rs#art`. They all swim right; `src/tank.rs#mirrored` turns one round.
+`src/tank/species.rs#of`, and the drawing of each in `src/tank/species.rs#art`. They all swim right; `src/tank/species.rs#mirrored` turns one round.
 
 ## Find it a place
 
-`src/tank.rs#newcomer` tries twelve and keeps the one that shares the least water with the others.
+`src/tank/mod.rs#newcomer` tries twelve and keeps the one that shares the least water with the others.
 
 ## Swim
 
-`src/tank.rs#swim` moves everything, each fish by its own `src/tank.rs#glide`.
+`src/tank/mod.rs#swim` moves everything, each fish by its own `src/tank/fish.rs#glide`.
 
 ## CPU
 
-`src/tank.rs#speed`. It goes by the root, so 5% of a core already shows. Past one full core nobody gets faster.
+`src/tank/fish.rs#speed`. It goes by the root, so 5% of a core already shows. Past one full core nobody gets faster.
 
 ## Bubbles
 
-`src/tank.rs#rise`: eight a second at full load on 80 columns, one every three seconds at rest.
+`src/tank/mod.rs#rise`: eight a second at full load on 80 columns, one every three seconds at rest.

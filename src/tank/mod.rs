@@ -1,131 +1,16 @@
 //! The tank: who swims in it, and how everything in it moves. It never draws, and never reads the machine.
 
+mod fish;
+mod species;
+
+pub use fish::Fish;
+pub use species::{Species, mirrored};
+
 use crate::chance::Chance;
 use crate::machine::{Proc, Reading};
 
 /// Cells of water each cell of fish gets, so the tank stays calm on a busy machine.
 const WATER_PER_FISH: usize = 5;
-
-/// What a fish looks like. Memory decides, so a leak grows from a fry to a whale.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Species {
-    /// A zombie gave its memory back when it died: only bones are left.
-    Bones,
-    Fry,
-    Minnow,
-    Perch,
-    Angel,
-    Tuna,
-    Whale,
-}
-
-impl Species {
-    pub fn of(proc: &Proc) -> Self {
-        if proc.zombie {
-            return Self::Bones;
-        }
-        match proc.bytes >> 20 {
-            0..16 => Self::Fry,
-            16..64 => Self::Minnow,
-            // Two of a size, told apart by name, so the middle of the tank isn't all alike.
-            64..256 if proc.name.len().is_multiple_of(2) => Self::Angel,
-            64..256 => Self::Perch,
-            256..1024 => Self::Tuna,
-            _ => Self::Whale,
-        }
-    }
-
-    /// Swimming right, every line as wide as the first. `~` is water that shows through.
-    pub fn art(self) -> &'static [&'static str] {
-        match self {
-            // Belly up: its fins point at the surface.
-            Self::Bones => &["~~v~~v~~~", ">-+++-(x>"],
-            Self::Fry => &["><>"],
-            Self::Minnow => &["><((°>"],
-            Self::Perch => &["~~~_/|__~~", "|\\.' )) °.", "|/'.__)).'"],
-            Self::Angel => &[
-                "~~~~/|~~~",
-                "~~_/ |_~~",
-                ">< ||  °>",
-                "~~‾\\ |‾~~",
-                "~~~~\\|~~~",
-            ],
-            Self::Tuna => &[
-                "~~~~~~~__/|__~~~~~",
-                "|\\~_.-'      '-._~",
-                "| >   ))) ))   ° >",
-                "|/~‾'-.__  __.-'‾~",
-                "~~~~~~~~~\\|~~~~~~~",
-            ],
-            Self::Whale => &[
-                "~~~~~~~~~~~~____________~~~~~",
-                "|\\_/|~~_.--'            '-.~~",
-                " \\  '-'                    \\~",
-                "~'-.              _      °  |",
-                "~~~~'-._   _      \\\\  _____/~",
-                "~~~~~~~~'''-'------\\\\'~~~~~~~",
-            ],
-        }
-    }
-
-    pub fn size(self) -> (f32, f32) {
-        let art = self.art();
-        (art[0].chars().count() as f32, art.len() as f32)
-    }
-}
-
-/// The same fish swimming left: its line backwards, each slanted sign turned round.
-pub fn mirrored(line: &str) -> String {
-    let turned = |c| match c {
-        '<' => '>',
-        '>' => '<',
-        '(' => ')',
-        ')' => '(',
-        '/' => '\\',
-        '\\' => '/',
-        c => c,
-    };
-    line.chars().rev().map(turned).collect()
-}
-
-pub struct Fish {
-    pub proc: Proc,
-    pub species: Species,
-    /// Its top left corner, in cells of water.
-    pub x: f32,
-    pub y: f32,
-    pub right: bool,
-    /// The depth it bobs around.
-    home: f32,
-    phase: f32,
-}
-
-impl Fish {
-    /// Cells a second. The root lets 5% of a core show, and 100% not blur.
-    pub fn speed(&self) -> f32 {
-        0.6 + 12.0 * (self.proc.cpu / 100.0).clamp(0.0, 1.0).sqrt()
-    }
-
-    fn glide(&mut self, dt: f32, time: f32, width: f32, height: f32) {
-        let (long, tall) = self.species.size();
-        // A tank smaller than the fish still holds it, at its left and top.
-        let (wall, floor) = ((width - long).max(0.0), (height - tall).max(0.0));
-        if self.species == Species::Bones {
-            self.y = (self.y - 1.5 * dt).clamp(0.0, floor);
-            self.x = (self.x + (time * 0.4 + self.phase).sin() * 0.4 * dt).clamp(0.0, wall);
-            return;
-        }
-        let step = self.speed() * dt;
-        self.x += if self.right { step } else { -step };
-        if self.x <= 0.0 {
-            self.right = true;
-        } else if self.x >= wall {
-            self.right = false;
-        }
-        self.x = self.x.clamp(0.0, wall);
-        self.y = (self.home + (time * 0.7 + self.phase).sin() * 0.7).clamp(0.0, floor);
-    }
-}
 
 pub struct Bubble {
     pub x: f32,
