@@ -28,7 +28,7 @@ This project is a sample, made for the demos of [treefy](https://github.com/Ouzx
         (                      ) )   )     (  (  (   .                   )
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▃▃▃▃▂▂▂▂▂
 ..   . o        o .   ...   . o        o .   ...   . o        o .   ...   . o
- 9 of 18 swim                                     tab pick  space pause  q quit
+ 9 of 18 swim                              tab pick  n net  space pause  q quit
 ```
 
 - **Memory makes a fish big**: from a fry of a few megabytes to a whale of a gigabyte and more.
@@ -53,6 +53,7 @@ A terminal with true colour looks best, at 80x24 or anything bigger.
 | Key | What it does |
 | --- | --- |
 | tab, shift+tab | Pick the next fish, or the one before; the bottom line names it |
+| n | Drop the net on the picked fish: after a `y`, its process gets SIGTERM. Never pid 1, tanktop and its parents, or another user's |
 | space | Pause |
 | q | Leave |
 

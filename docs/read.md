@@ -4,7 +4,7 @@
 Legend: ① must read
 Reading the machine: what runs now, and how busy it is
 ├── This machine
-│   ├── One process ... its pid and start, name, parent, memory and CPU
+│   ├── One process ... its pid and start, whose it is, name, parent, memory and CPU
 │   ├── A thread → no fish of its own
 │   └── A process that ended → out of the next reading
 ├── ① A made-up machine ... `--demo`, for videos and tests
@@ -22,6 +22,7 @@ This machine is in `src/machine.rs`, the made-up one in `src/demo.rs`. Both answ
 ## One process
 
 `src/machine.rs#Proc`. The pid alone doesn't name a process, as the machine uses it again; the pid and the start together do.
+Whose it is comes from the machine as well, or stays unknown.
 
 ## A thread
 
@@ -34,6 +35,7 @@ Linux lists threads as processes. `src/machine.rs#read` asks for a reading witho
 ## Its cast
 
 `src/demo.rs#CAST`. A process with no memory is a zombie.
+`src/demo.rs#owner` says whose each one is, and `src/demo.rs#new` hires them.
 
 ## Its mood
 

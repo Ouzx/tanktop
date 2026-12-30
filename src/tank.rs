@@ -153,6 +153,10 @@ pub struct Tank {
     load: f32,
     /// The picked fish's process, by pid and start.
     picked: Option<(u32, u64)>,
+    /// How deep the net is, while there is one.
+    pub net: Option<f32>,
+    /// What the bottom line says, before anything of the picked fish.
+    pub word: Option<String>,
     chance: Chance,
 }
 
@@ -168,6 +172,8 @@ impl Tank {
             total: 0,
             load: 0.0,
             picked: None,
+            net: None,
+            word: None,
             chance: Chance::new(seed),
         }
     }
@@ -268,7 +274,12 @@ impl Tank {
     /// Everything moves on by `dt` seconds.
     pub fn swim(&mut self, dt: f32) {
         self.time += dt;
+        self.sink_net(dt);
+        let netted = self.net.and(self.picked);
         for fish in &mut self.fish {
+            if netted == Some((fish.proc.pid, fish.proc.start)) {
+                continue;
+            }
             // Now and then one turns round for no reason, as fish do.
             if self.chance.below(1.0) < 0.05 * dt {
                 fish.right = !fish.right;
@@ -313,5 +324,19 @@ impl Tank {
             .position(|f| self.picked == Some((f.proc.pid, f.proc.start)));
         let next = now.map_or(0, |at| (at + 1) % row.len());
         self.picked = row.get(next).map(|f| (f.proc.pid, f.proc.start));
+    }
+
+    /// Lets the net in at the surface, over the picked fish.
+    pub fn cast(&mut self) {
+        self.net = self.picked().map(|_| 0.0);
+    }
+
+    /// The net goes down till it holds the fish, which waits for it.
+    fn sink_net(&mut self, dt: f32) {
+        let depth = self.picked().map(|f| f.y);
+        self.net = self
+            .net
+            .zip(depth)
+            .map(|(net, depth)| (net + 14.0 * dt).min(depth));
     }
 }

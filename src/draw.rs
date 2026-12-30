@@ -39,6 +39,9 @@ pub fn draw(buf: &mut Buffer, tank: &Tank, colour: bool) {
     if let Some(f) = tank.picked() {
         brush.pick(f);
     }
+    if let (Some(depth), Some(f)) = (tank.net, tank.picked()) {
+        brush.net(f, depth);
+    }
     brush.line(tank);
 }
 
@@ -169,6 +172,26 @@ impl Brush<'_> {
         self.put(fish.x as i32 + long as i32 + 1, y, ']', style);
     }
 
+    /// A line from the surface, and mesh over the fish as far as the net is down.
+    fn net(&mut self, fish: &Fish, depth: f32) {
+        let (long, tall) = fish.species.size();
+        let (left, top) = (fish.x as i32 - 1, depth as i32 + 1);
+        let style = self.ink(Color::White);
+        for y in 0..top {
+            self.put(left + long as i32 / 2 + 1, y, '|', style);
+        }
+        for row in 0..tall as i32 {
+            for column in 0..long as i32 + 2 {
+                // Two sets of slanted lines make diamonds, and the fish shows through them.
+                if (column - row).rem_euclid(4) == 0 {
+                    self.put(left + column, top + row, '\\', style);
+                } else if (column + row) % 4 == 3 {
+                    self.put(left + column, top + row, '/', style);
+                }
+            }
+        }
+    }
+
     /// The bottom line: the picked fish, and the keys when there is room for them.
     fn line(&mut self, tank: &Tank) {
         let area = self.buf.area;
@@ -181,10 +204,10 @@ impl Brush<'_> {
             Style::new()
         };
         let shown = format!("{} of {} swim", tank.fish.len(), tank.total);
-        let left = tank
-            .picked()
-            .map_or_else(|| format!(" {shown}"), |f| format!(" {}", named(f, tank)));
-        let right = "tab pick  space pause  q quit ".to_string();
+        let picked = || tank.picked().map(|f| named(f, tank));
+        let said = tank.word.clone().or_else(picked).unwrap_or(shown);
+        let left = format!(" {said}");
+        let right = "tab pick  n net  space pause  q quit ".to_string();
         let width = usize::from(area.width);
         self.buf.set_stringn(0, y, " ".repeat(width), width, style);
         // set_stringn leaves control signs out, so a process can't name itself into our terminal.

@@ -3,7 +3,8 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::draw::AROUND;
-use crate::machine::Machine;
+use crate::machine::{Machine, Proc};
+use crate::net::{Verdict, judge};
 use crate::tank::Tank;
 
 /// Seconds between two readings. Reading every process costs more than drawing them.
@@ -15,6 +16,8 @@ pub struct App {
     machine: Box<dyn Machine>,
     paused: bool,
     next_read: f32,
+    /// The process under the net, while its question waits for a yes.
+    asked: Option<Proc>,
 }
 
 impl App {
@@ -25,6 +28,7 @@ impl App {
             machine,
             paused: false,
             next_read: 0.0,
+            asked: None,
         }
     }
 
@@ -49,13 +53,61 @@ impl App {
     }
 
     pub fn press(&mut self, key: KeyEvent) {
+        if self.asked.is_none() {
+            self.tank.word = None;
+        }
         match key.code {
             KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => self.done = true,
             KeyCode::Char('q') | KeyCode::Esc => self.done = true,
             KeyCode::Char(' ') => self.paused = !self.paused,
+            code if self.asked.is_some() => self.answer(code == KeyCode::Char('y')),
+            KeyCode::Char('n') => self.cast(),
             KeyCode::Tab | KeyCode::Right => self.tank.pick(true),
             KeyCode::BackTab | KeyCode::Left => self.tank.pick(false),
             _ => {}
         }
+    }
+
+    /// Drops the net on the picked fish and asks, unless the judge refuses.
+    fn cast(&mut self) {
+        let Some(target) = self.tank.picked().map(|f| f.proc.clone()) else {
+            self.tank.word = Some("Pick a fish first, with tab.".into());
+            return;
+        };
+        let word = match judge(
+            &target,
+            &self.machine.read().procs,
+            self.machine.me(),
+            false,
+        ) {
+            Verdict::Refuse(why) => why.into(),
+            _ => {
+                self.paused = false;
+                self.tank.cast();
+                let question = format!("End {} {}? y ends it (SIGTERM)", target.pid, target.name);
+                self.asked = Some(target);
+                question
+            }
+        };
+        self.tank.word = Some(word);
+    }
+
+    /// Any answer lifts the net. After a yes the judge looks again: the machine moved on meanwhile.
+    fn answer(&mut self, yes: bool) {
+        self.tank.net = None;
+        self.tank.word = None;
+        let Some(target) = self.asked.take().filter(|_| yes) else {
+            return;
+        };
+        let word = match judge(&target, &self.machine.read().procs, self.machine.me(), true) {
+            Verdict::Refuse(why) => why.into(),
+            Verdict::Ask => return,
+            Verdict::Send if self.machine.term(target.pid) => {
+                self.next_read = 0.0;
+                format!("SIGTERM sent to {} {}.", target.pid, target.name)
+            }
+            Verdict::Send => format!("{} {} didn't take the signal.", target.pid, target.name),
+        };
+        self.tank.word = Some(word);
     }
 }

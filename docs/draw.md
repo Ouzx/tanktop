@@ -10,6 +10,7 @@ Drawing the tank: from the back to the front, each over the last
 │   └── One name → one colour
 ├── The hooks ................ [ and ] around the picked one
 ├── The bottom line
+│   ├── The net has something to say → that, before anything else #`let said = tank.word`
 │   ├── A fish is picked → its pid, name, memory and CPU
 │   ├── A zombie is picked → the parent it waits for #`if let (true, Some(pid))`
 │   ├── Else → how many of all swim

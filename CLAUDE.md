@@ -6,3 +6,4 @@
 - Before a commit: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
 - The tank never draws and never reads the machine; drawing never changes the tank. That's what lets a test look at a frame.
 - A frame changed on purpose: `INSTA_UPDATE=always cargo test`, then read the snapshot's diff like any other.
+- Never send a signal in a test but to a process the test started itself.

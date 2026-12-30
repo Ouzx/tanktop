@@ -7,6 +7,7 @@ tanktop: top as an aquarium, every process a fish
 ├── 2. Move the fish ...... memory makes them big, CPU makes them fast → [[docs/swim]]
 ├── 3. Draw the tank ...... the same tank, the same picture → [[docs/draw]]
 ├── 4. Take the keys ...... and let time pass → [[docs/keys]]
+├── 5. ① Drop the net ..... one yes ends one process → [[docs/net]]
 └── The checks ............ the same three for every change
     ├── lint .... formatted, and nothing Clippy minds
     ├── test .... frames drawn off screen, with processes made up on the spot

@@ -8,6 +8,8 @@ Keys and time: a loop, fifteen times a second, till you leave
 │   └── Not paused → everything swims on #`if !self.paused`
 ├── 3. Draw ....................... what the tank looks like now ← see [[docs/draw]]
 ├── 4. Take the keys pressed since
+│   ├── The net is asking ... any key but space and those that leave answers it #`code if self.asked.is_some()`
+│   ├── tag#"key n" → the net, over the picked fish #`KeyCode::Char('n')`
 │   ├── tag#"key tab" → the next fish, left to right #`KeyCode::Tab`
 │   ├── tag#"key shift+tab" → the one before #`KeyCode::BackTab`
 │   ├── tag#"key space" → pause, and on again #`KeyCode::Char(' ')`
