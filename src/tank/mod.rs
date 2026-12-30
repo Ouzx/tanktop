@@ -1,19 +1,15 @@
 //! The tank: who swims in it, and how everything in it moves. It never draws, and never reads the machine.
 
+mod bubbles;
 mod fish;
 mod school;
 mod species;
 
+pub use bubbles::Bubble;
 pub use fish::Fish;
 pub use species::{Species, mirrored};
 
 use crate::chance::Chance;
-
-pub struct Bubble {
-    pub x: f32,
-    pub y: f32,
-    phase: f32,
-}
 
 pub struct Weed {
     pub x: f32,
@@ -79,23 +75,6 @@ impl Tank {
             fish.glide(dt, self.time, self.width, self.height);
         }
         self.rise(dt);
-    }
-
-    /// Bubbles go up and pop at the surface; a busier machine lets out more.
-    fn rise(&mut self, dt: f32) {
-        for bubble in &mut self.bubbles {
-            bubble.y -= 3.0 * dt;
-            bubble.x += (self.time * 2.0 + bubble.phase).sin() * dt;
-        }
-        self.bubbles.retain(|b| b.y >= 0.0);
-        let a_second = (0.3 + 8.0 * self.load) * self.width / 80.0;
-        if self.chance.below(1.0) < a_second * dt {
-            self.bubbles.push(Bubble {
-                x: self.chance.below(self.width),
-                y: self.height - 1.0,
-                phase: self.chance.below(6.0),
-            });
-        }
     }
 
     pub fn picked(&self) -> Option<&Fish> {

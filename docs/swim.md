@@ -23,7 +23,7 @@ How fish swim: a reading comes in, the tank fits its fish to it, and they move
     └── Now and then → it turns for no reason #`if self.chance.below(1.0) < 0.05 * dt`
 ```
 
-It starts in `src/tank/mod.rs`, with `src/tank/species.rs`, `src/tank/fish.rs`, `src/tank/school.rs` beside it. A tank never reads the machine and never draws, so a test can make one, let it swim and look.
+It starts in `src/tank/mod.rs`, with `src/tank/species.rs`, `src/tank/fish.rs`, `src/tank/school.rs`, `src/tank/bubbles.rs` beside it. A tank never reads the machine and never draws, so a test can make one, let it swim and look.
 
 ## Choose who swims
 
@@ -47,4 +47,4 @@ It starts in `src/tank/mod.rs`, with `src/tank/species.rs`, `src/tank/fish.rs`, 
 
 ## Bubbles
 
-`src/tank/mod.rs#rise`: eight a second at full load on 80 columns, one every three seconds at rest.
+`src/tank/bubbles.rs#rise`: eight a second at full load on 80 columns, one every three seconds at rest.
